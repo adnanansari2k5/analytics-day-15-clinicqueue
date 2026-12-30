@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ClinicQueue | Adnan Alam</title>
+<style>
+body{background:#092e34;color:#f9f6e9;max-width:850px;margin:5vh auto;padding:4%;font:17px/1.5 system-ui}h1{font-size:clamp(32px,5vw,62px);line-height:1.07;letter-spacing:-.04em}b,small{color:#89e6cc}section{background:#143f45;padding:4%;border-radius:20px}input{accent-color:#86eed2}input[type=range]{width:100%}#bars{display:flex;gap:1%;align-items:end;height:210px;border-bottom:1px solid #689292;margin:12px 0}#bars div{flex:1;text-align:center;font-size:13px}span{display:block;background:#f6ba6a;border-radius:5px 5px 0 0}strong{font-size:24px}summary{cursor:pointer}
+</style>
+<small>DAY 15 &nbsp; / &nbsp; CLINICQUEUE &nbsp; / &nbsp; ADNAN ALAM</small>
+<h1>Can you give people back 48 minutes?</h1>
+<p>12 appointments. One room. Try shifting the appointment times without extending the 120-minute session.</p>
+<section><label>Extra time after visits 1 and 6 &nbsp; <b id=val></b><input id=x type=range min=0 max=8 value=0></label>
+<label><input type=checkbox id=rev> Reverse the visit durations to stress-test the plan</label>
+<p id=result aria-live=polite></p><small>WAIT BY VISIT · MINUTES</small><div id=bars></div>
+<p id=times></p></section>
+<details><summary>How it works</summary>All visitors arrive on schedule. The slider shifts visits 2–4 and 7–9 later by the chosen amount. Each visit starts at the later of its slot or the previous finish. Durations in minutes are 18, 14, 8, 6, 4, repeated twice, then 10 and 10. The reverse option changes durations only. No triage or emergency arrivals.</details><p>Synthetic operations study · AI-assisted · No patient data</p>
+<script>
+const $=id=>document.getElementById(id);
+function calc(k,reverse){
+ const d=[18,14,8,6,4,18,14,8,6,4,10,10];if(reverse)d.reverse();
+ let end=0;
+ return d.map((v,i)=>{let slot=i*10+([1,2,3,6,7,8].includes(i)?k:0),start=Math.max(end,slot);end=start+v;return [slot,start-slot,end]})
+}
+function show(){
+ let k=+$('x').value,a=calc(k,$('rev').checked),sum=a.reduce((t,r)=>t+r[1],0);
+ $('val').textContent=k+' min';$('result').innerHTML='<strong>'+sum+' min total wait</strong> &nbsp; / &nbsp; '+(sum/12).toFixed(1)+' min average &nbsp; / &nbsp; Finish at minute '+a[11][2];
+ $('bars').innerHTML=a.map(([s,w],i)=>'<div>'+w+'<span style="height:'+(w*7+1)+'px"></span>'+(i+1)+'</div>').join('');
+ $('times').textContent='Start slots in minutes from opening: '+a.map(r=>r[0]).join(' · ')
+}
+$('x').oninput=$('rev').onchange=show;show()
+</script>
